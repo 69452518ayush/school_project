@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:school_project/presentation/home/home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -9,7 +10,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-
   final _formKey = GlobalKey<FormState>();
 
   final emailController = TextEditingController();
@@ -19,59 +19,40 @@ class _LoginScreenState extends State<LoginScreen> {
   bool obscurePassword = true;
 
   Future<void> login() async {
-
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
     try {
-
       setState(() {
         isLoading = true;
       });
 
-      await FirebaseAuth.instance
-          .signInWithEmailAndPassword(
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) =>const HomeScreen()));
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
-        const SnackBar(
-          content: Text(
-            "Login Successful",
-          ),
-        ),
-      );
-
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Login Successful")));
     } on FirebaseAuthException catch (e) {
-
       String message = "";
 
       if (e.code == "user-not-found") {
         message = "User not found";
-      }
-
-      else if (e.code == "wrong-password") {
+      } else if (e.code == "wrong-password") {
         message = "Wrong password";
-      }
-
-      else if (e.code == "invalid-email") {
+      } else if (e.code == "invalid-email") {
         message = "Invalid email";
-      }
-
-      else {
+      } else {
         message = e.message ?? "Login failed";
       }
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
-        SnackBar(
-          content: Text(message),
-        ),
-      );
-
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
 
     setState(() {
@@ -81,86 +62,52 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-
       body: SafeArea(
-
         child: Padding(
-
           padding: const EdgeInsets.all(20),
 
           child: Form(
-
             key: _formKey,
 
             child: Column(
-
-              mainAxisAlignment:
-              MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
 
               children: [
+                const Icon(Icons.lock_outline, size: 90),
 
-                const Icon(
-                  Icons.lock_outline,
-                  size: 90,
-                ),
-
-                const SizedBox(
-                  height: 20,
-                ),
+                const SizedBox(height: 20),
 
                 const Text(
                   "Login",
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight:
-                    FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                 ),
 
-                const SizedBox(
-                  height: 30,
-                ),
+                const SizedBox(height: 30),
 
                 TextFormField(
+                  controller: emailController,
 
-                  controller:
-                  emailController,
+                  keyboardType: TextInputType.emailAddress,
 
-                  keyboardType:
-                  TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: "Email",
 
-                  decoration:
-                  InputDecoration(
+                    prefixIcon: const Icon(Icons.email),
 
-                    labelText:
-                    "Email",
-
-                    prefixIcon:
-                    const Icon(
-                      Icons.email,
-                    ),
-
-                    border:
-                    OutlineInputBorder(
-                      borderRadius:
-                      BorderRadius.circular(
-                        15,
-                      ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
                     ),
                   ),
 
-                  validator: (value){
-
-                    if(value!.isEmpty){
+                  validator: (value) {
+                    if (value!.isEmpty) {
                       return "Enter Email";
                     }
 
-                    if(!RegExp(
+                    if (!RegExp(
                       r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$',
-                    ).hasMatch(value)){
-
+                    ).hasMatch(value)) {
                       return "Enter valid email";
                     }
 
@@ -168,67 +115,43 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                 ),
 
-                const SizedBox(
-                  height: 15,
-                ),
+                const SizedBox(height: 15),
 
                 TextFormField(
+                  controller: passwordController,
 
-                  controller:
-                  passwordController,
+                  obscureText: obscurePassword,
 
-                  obscureText:
-                  obscurePassword,
+                  decoration: InputDecoration(
+                    labelText: "Password",
 
-                  decoration:
-                  InputDecoration(
+                    prefixIcon: const Icon(Icons.lock),
 
-                    labelText:
-                    "Password",
-
-                    prefixIcon:
-                    const Icon(
-                      Icons.lock,
-                    ),
-
-                    suffixIcon:
-                    IconButton(
-
+                    suffixIcon: IconButton(
                       icon: Icon(
-
                         obscurePassword
                             ? Icons.visibility
                             : Icons.visibility_off,
                       ),
 
                       onPressed: () {
-
                         setState(() {
-
-                          obscurePassword =
-                          !obscurePassword;
-
+                          obscurePassword = !obscurePassword;
                         });
-
                       },
                     ),
 
-                    border:
-                    OutlineInputBorder(
-                      borderRadius:
-                      BorderRadius.circular(
-                        15,
-                      ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
                     ),
                   ),
 
-                  validator: (value){
-
-                    if(value!.isEmpty){
+                  validator: (value) {
+                    if (value!.isEmpty) {
                       return "Enter password";
                     }
 
-                    if(value.length < 6){
+                    if (value.length < 6) {
                       return "Minimum 6 characters";
                     }
 
@@ -236,34 +159,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                 ),
 
-                const SizedBox(
-                  height: 25,
-                ),
+                const SizedBox(height: 25),
 
                 SizedBox(
-
-                  width:
-                  double.infinity,
+                  width: double.infinity,
 
                   height: 55,
 
-                  child:
-                  ElevatedButton(
+                  child: ElevatedButton(
+                    onPressed: isLoading ? null : login,
 
-                    onPressed:
-                    isLoading
-                        ? null
-                        : login,
-
-                    child:
-                    isLoading
+                    child: isLoading
                         ? const CircularProgressIndicator()
-                        : const Text(
-                      "Login",
-                      style: TextStyle(
-                        fontSize: 18,
-                      ),
-                    ),
+                        : const Text("Login", style: TextStyle(fontSize: 18)),
                   ),
                 ),
               ],
